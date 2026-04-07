@@ -1,0 +1,1204 @@
+<!DOCTYPE html>
+<html lang="sv">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+<title>Karens Tyskaövningar</title>
+<style>
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+:root {
+  --purple: #7c5cbf;
+  --purple-light: #e8dff5;
+  --teal: #2ec4b6;
+  --teal-light: #d4f5f2;
+  --yellow: #f9c74f;
+  --yellow-light: #fef3d0;
+  --pink: #f472b6;
+  --pink-light: #fce7f3;
+  --green: #22c55e;
+  --green-light: #dcfce7;
+  --orange: #f97316;
+  --orange-light: #ffedd5;
+  --red: #ef4444;
+  --bg: #faf7ff;
+  --text: #1e1b4b;
+  --text-light: #6b7280;
+  --card-bg: #ffffff;
+  --shadow: 0 2px 12px rgba(124,92,191,0.12);
+  --radius: 16px;
+}
+
+body {
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, sans-serif;
+  font-size: 18px;
+  line-height: 1.5;
+  color: var(--text);
+  background: var(--bg);
+  min-height: 100dvh;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.screen { display: none; padding: 20px; max-width: 600px; margin: 0 auto; padding-bottom: 100px; }
+.screen.active { display: block; }
+
+h1 { font-size: 1.8em; text-align: center; color: var(--purple); margin-bottom: 8px; }
+h2 { font-size: 1.4em; color: var(--purple); margin-bottom: 12px; }
+h3 { font-size: 1.1em; color: var(--text); margin-bottom: 8px; }
+
+.subtitle { text-align: center; color: var(--text-light); font-size: 1em; margin-bottom: 24px; }
+
+/* Navigation grid */
+.nav-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 16px; }
+.nav-card {
+  background: var(--card-bg);
+  border-radius: var(--radius);
+  padding: 20px 16px;
+  text-align: center;
+  box-shadow: var(--shadow);
+  cursor: pointer;
+  transition: transform 0.15s, box-shadow 0.15s;
+  border: 2px solid transparent;
+  -webkit-user-select: none; user-select: none;
+}
+.nav-card:active { transform: scale(0.97); }
+.nav-card .icon { font-size: 2em; margin-bottom: 8px; }
+.nav-card .label { font-size: 0.95em; font-weight: 600; }
+.nav-card.purple { border-color: var(--purple-light); background: linear-gradient(135deg, #fff, var(--purple-light)); }
+.nav-card.teal { border-color: var(--teal-light); background: linear-gradient(135deg, #fff, var(--teal-light)); }
+.nav-card.yellow { border-color: var(--yellow-light); background: linear-gradient(135deg, #fff, var(--yellow-light)); }
+.nav-card.pink { border-color: var(--pink-light); background: linear-gradient(135deg, #fff, var(--pink-light)); }
+.nav-card.green { border-color: var(--green-light); background: linear-gradient(135deg, #fff, var(--green-light)); }
+.nav-card.orange { border-color: var(--orange-light); background: linear-gradient(135deg, #fff, var(--orange-light)); }
+
+/* Top bar */
+.topbar {
+  display: flex; align-items: center; gap: 12px; margin-bottom: 16px;
+}
+.back-btn {
+  background: var(--purple-light); border: none; border-radius: 12px;
+  width: 44px; height: 44px; font-size: 1.3em; cursor: pointer;
+  display: flex; align-items: center; justify-content: center;
+  color: var(--purple); flex-shrink: 0;
+}
+.back-btn:active { background: var(--purple); color: #fff; }
+.topbar-title { font-size: 1.15em; font-weight: 700; color: var(--purple); }
+
+/* Progress bar */
+.progress-wrap { background: #e5e7eb; border-radius: 8px; height: 10px; margin: 12px 0; overflow: hidden; }
+.progress-fill { height: 100%; border-radius: 8px; background: linear-gradient(90deg, var(--teal), var(--purple)); transition: width 0.3s; }
+
+/* Buttons */
+.btn {
+  display: inline-flex; align-items: center; justify-content: center;
+  padding: 14px 24px; border: none; border-radius: 14px;
+  font-size: 1em; font-weight: 600; cursor: pointer;
+  transition: transform 0.1s; -webkit-user-select: none; user-select: none;
+  min-height: 48px;
+}
+.btn:active { transform: scale(0.96); }
+.btn-primary { background: var(--purple); color: #fff; }
+.btn-teal { background: var(--teal); color: #fff; }
+.btn-outline { background: transparent; color: var(--purple); border: 2px solid var(--purple); }
+.btn-small { padding: 10px 16px; font-size: 0.9em; border-radius: 10px; }
+.btn-block { width: 100%; }
+
+.btn-row { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 12px; }
+.btn-row .btn { flex: 1; min-width: 120px; }
+
+/* Flashcard */
+.flashcard-container { perspective: 800px; margin: 20px 0; }
+.flashcard {
+  width: 100%; min-height: 200px; position: relative;
+  cursor: pointer; -webkit-user-select: none; user-select: none;
+  transform-style: preserve-3d; transition: transform 0.5s;
+}
+.flashcard.flipped { transform: rotateY(180deg); }
+.flashcard-face {
+  position: absolute; inset: 0; backface-visibility: hidden;
+  border-radius: var(--radius); box-shadow: var(--shadow);
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+  padding: 24px; text-align: center; font-size: 1.4em; font-weight: 600;
+}
+.flashcard-front { background: linear-gradient(135deg, var(--purple-light), #fff); color: var(--purple); }
+.flashcard-back { background: linear-gradient(135deg, var(--teal-light), #fff); color: var(--teal); transform: rotateY(180deg); }
+.flashcard-hint { font-size: 0.55em; color: var(--text-light); font-weight: 400; margin-top: 8px; }
+.flashcard-uncertain { font-size: 0.5em; color: var(--orange); font-weight: 400; margin-top: 6px; }
+.flashcard-counter { text-align: center; color: var(--text-light); font-size: 0.9em; margin-bottom: 8px; }
+.flashcard-nav { display: flex; gap: 12px; justify-content: center; margin-top: 16px; }
+
+/* Topic picker */
+.topic-list { display: flex; flex-direction: column; gap: 10px; margin: 12px 0; }
+.topic-item {
+  background: var(--card-bg); border-radius: 14px; padding: 16px;
+  box-shadow: var(--shadow); cursor: pointer; display: flex;
+  align-items: center; gap: 12px; transition: transform 0.1s;
+}
+.topic-item:active { transform: scale(0.98); }
+.topic-item .t-icon { font-size: 1.5em; }
+.topic-item .t-label { font-weight: 600; }
+.topic-item .t-count { color: var(--text-light); font-size: 0.85em; }
+
+/* Quiz options */
+.quiz-question { font-size: 1.3em; font-weight: 700; text-align: center; margin: 20px 0 16px; color: var(--purple); }
+.quiz-options { display: flex; flex-direction: column; gap: 10px; }
+.quiz-opt {
+  background: var(--card-bg); border: 2px solid #e5e7eb; border-radius: 14px;
+  padding: 16px; font-size: 1.05em; cursor: pointer; text-align: left;
+  transition: border-color 0.2s, background 0.2s;
+}
+.quiz-opt:active { border-color: var(--purple); }
+.quiz-opt.correct { border-color: var(--green); background: var(--green-light); }
+.quiz-opt.wrong { border-color: var(--red); background: #fee2e2; }
+.quiz-opt.disabled { pointer-events: none; }
+
+/* Feedback banner */
+.feedback {
+  text-align: center; font-size: 1.1em; font-weight: 600;
+  padding: 12px; border-radius: 12px; margin: 12px 0;
+  animation: popIn 0.3s ease;
+}
+.feedback.correct { background: var(--green-light); color: #166534; }
+.feedback.wrong { background: #fee2e2; color: #991b1b; }
+.feedback.info { background: var(--yellow-light); color: #92400e; }
+
+@keyframes popIn { 0% { transform: scale(0.9); opacity: 0; } 100% { transform: scale(1); opacity: 1; } }
+
+/* Fill-in input */
+.fill-input {
+  width: 100%; padding: 14px; font-size: 1.1em; border: 2px solid #d1d5db;
+  border-radius: 12px; background: #fff; outline: none;
+  transition: border-color 0.2s;
+}
+.fill-input:focus { border-color: var(--purple); }
+.fill-input.correct { border-color: var(--green); background: var(--green-light); }
+.fill-input.wrong { border-color: var(--red); background: #fee2e2; }
+
+/* Matching */
+.match-grid { display: flex; flex-direction: column; gap: 8px; }
+.match-item {
+  background: var(--card-bg); border: 2px solid #e5e7eb; border-radius: 12px;
+  padding: 14px; cursor: pointer; text-align: center; font-weight: 600;
+  transition: all 0.2s;
+}
+.match-item.selected { border-color: var(--purple); background: var(--purple-light); }
+.match-item.matched { border-color: var(--green); background: var(--green-light); pointer-events: none; opacity: 0.7; }
+.match-item.wrong-flash { border-color: var(--red); background: #fee2e2; }
+.match-columns { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+
+/* Score display */
+.score-display {
+  text-align: center; padding: 24px; background: var(--card-bg);
+  border-radius: var(--radius); box-shadow: var(--shadow); margin: 20px 0;
+}
+.score-big { font-size: 3em; font-weight: 800; color: var(--purple); }
+.score-label { color: var(--text-light); margin-top: 4px; }
+
+/* Completion */
+.completion-stars { font-size: 3em; text-align: center; margin: 20px 0; animation: popIn 0.5s ease; }
+
+/* Grammar table */
+.grammar-table { width: 100%; border-collapse: collapse; margin: 12px 0; font-size: 0.95em; }
+.grammar-table th { background: var(--purple-light); color: var(--purple); padding: 10px; text-align: left; }
+.grammar-table td { padding: 10px; border-bottom: 1px solid #e5e7eb; }
+
+/* Toggle */
+.toggle-row { display: flex; gap: 8px; margin: 12px 0; justify-content: center; flex-wrap: wrap; }
+.toggle-btn {
+  padding: 8px 16px; border-radius: 20px; border: 2px solid var(--purple);
+  background: transparent; color: var(--purple); font-size: 0.9em;
+  font-weight: 600; cursor: pointer;
+}
+.toggle-btn.active { background: var(--purple); color: #fff; }
+
+/* Sentence builder */
+.word-bank { display: flex; flex-wrap: wrap; gap: 8px; margin: 12px 0; justify-content: center; }
+.word-chip {
+  padding: 10px 16px; background: var(--purple-light); border-radius: 10px;
+  font-weight: 600; cursor: pointer; transition: all 0.15s;
+}
+.word-chip:active { transform: scale(0.95); }
+.word-chip.used { opacity: 0.3; pointer-events: none; }
+.sentence-area {
+  min-height: 60px; border: 2px dashed #d1d5db; border-radius: 12px;
+  padding: 12px; margin: 12px 0; display: flex; flex-wrap: wrap; gap: 6px;
+  align-items: center;
+}
+.sentence-area .word-chip { background: var(--teal-light); cursor: pointer; }
+
+/* Session progress on home */
+.session-bar {
+  background: var(--card-bg); border-radius: 14px; padding: 16px;
+  box-shadow: var(--shadow); margin-bottom: 16px; text-align: center;
+}
+.session-bar .label { font-weight: 600; color: var(--purple); margin-bottom: 6px; }
+
+@media (max-width: 400px) {
+  body { font-size: 16px; }
+  .nav-grid { grid-template-columns: 1fr; }
+  h1 { font-size: 1.5em; }
+}
+</style>
+</head>
+<body>
+
+<!-- ===================== HOME SCREEN ===================== -->
+<div id="home" class="screen active">
+  <h1>Karens Tyskaövningar</h1>
+  <p class="subtitle">Övningar inför tyskaprovet torsdag 9 april</p>
+
+  <div class="session-bar">
+    <div class="label">Dagens framsteg</div>
+    <div class="progress-wrap"><div class="progress-fill" id="homeProgress" style="width:0%"></div></div>
+    <div id="homeProgressText" style="font-size:0.85em;color:var(--text-light)">0 av 6 avsnitt klara</div>
+  </div>
+
+  <h2 style="text-align:center">Välj övning</h2>
+  <div class="nav-grid">
+    <div class="nav-card purple" onclick="openFlashcardPicker()">
+      <div class="icon">🃏</div><div class="label">Flashcards</div>
+    </div>
+    <div class="nav-card teal" onclick="openQuizPicker()">
+      <div class="icon">❓</div><div class="label">Glosquiz</div>
+    </div>
+    <div class="nav-card yellow" onclick="openGrammarPicker()">
+      <div class="icon">📝</div><div class="label">Grammatik</div>
+    </div>
+    <div class="nav-card pink" onclick="openSentencePicker()">
+      <div class="icon">🔤</div><div class="label">Meningar</div>
+    </div>
+    <div class="nav-card green" onclick="openReadingPicker()">
+      <div class="icon">📖</div><div class="label">Läsförståelse</div>
+    </div>
+    <div class="nav-card orange" onclick="showScreen('completion')">
+      <div class="icon">🏆</div><div class="label">Resultat</div>
+    </div>
+  </div>
+</div>
+
+<!-- ===================== TOPIC PICKER (reused) ===================== -->
+<div id="topicPicker" class="screen">
+  <div class="topbar">
+    <button class="back-btn" onclick="showScreen('home')">←</button>
+    <span class="topbar-title" id="pickerTitle">Välj ämne</span>
+  </div>
+  <div class="topic-list" id="topicList"></div>
+</div>
+
+<!-- ===================== FLASHCARDS ===================== -->
+<div id="flashcards" class="screen">
+  <div class="topbar">
+    <button class="back-btn" onclick="openFlashcardPicker()">←</button>
+    <span class="topbar-title" id="fcTitle">Flashcards</span>
+  </div>
+  <div class="toggle-row">
+    <button class="toggle-btn active" id="fcDirDE" onclick="setFcDir('de')">Tyska → Svenska</button>
+    <button class="toggle-btn" id="fcDirSV" onclick="setFcDir('sv')">Svenska → Tyska</button>
+  </div>
+  <div class="flashcard-counter" id="fcCounter">1 / 10</div>
+  <div class="progress-wrap"><div class="progress-fill" id="fcProgress" style="width:0%"></div></div>
+  <div class="flashcard-container">
+    <div class="flashcard" id="fcCard" onclick="flipCard()">
+      <div class="flashcard-face flashcard-front" id="fcFront">
+        <div id="fcFrontText">Wort</div>
+        <div class="flashcard-hint">Tryck för att vända</div>
+      </div>
+      <div class="flashcard-face flashcard-back" id="fcBack">
+        <div id="fcBackText">Ord</div>
+      </div>
+    </div>
+  </div>
+  <div class="flashcard-nav">
+    <button class="btn btn-outline btn-small" onclick="fcPrev()">← Förra</button>
+    <button class="btn btn-small btn-outline" onclick="fcShuffle()">🔀 Blanda</button>
+    <button class="btn btn-primary btn-small" onclick="fcNext()">Nästa →</button>
+  </div>
+</div>
+
+<!-- ===================== QUIZ ===================== -->
+<div id="quiz" class="screen">
+  <div class="topbar">
+    <button class="back-btn" onclick="openQuizPicker()">←</button>
+    <span class="topbar-title" id="quizTitle">Glosquiz</span>
+  </div>
+  <div class="progress-wrap"><div class="progress-fill" id="quizProgress" style="width:0%"></div></div>
+  <div id="quizBody"></div>
+</div>
+
+<!-- ===================== GRAMMAR ===================== -->
+<div id="grammar" class="screen">
+  <div class="topbar">
+    <button class="back-btn" onclick="openGrammarPicker()">←</button>
+    <span class="topbar-title" id="grammarTitle">Grammatik</span>
+  </div>
+  <div class="progress-wrap"><div class="progress-fill" id="grammarProgress" style="width:0%"></div></div>
+  <div id="grammarBody"></div>
+</div>
+
+<!-- ===================== SENTENCES ===================== -->
+<div id="sentences" class="screen">
+  <div class="topbar">
+    <button class="back-btn" onclick="openSentencePicker()">←</button>
+    <span class="topbar-title" id="sentTitle">Meningar</span>
+  </div>
+  <div class="progress-wrap"><div class="progress-fill" id="sentProgress" style="width:0%"></div></div>
+  <div id="sentBody"></div>
+</div>
+
+<!-- ===================== READING ===================== -->
+<div id="reading" class="screen">
+  <div class="topbar">
+    <button class="back-btn" onclick="openReadingPicker()">←</button>
+    <span class="topbar-title" id="readingTitle">Läsförståelse</span>
+  </div>
+  <div class="progress-wrap"><div class="progress-fill" id="readingProgress" style="width:0%"></div></div>
+  <div id="readingBody"></div>
+</div>
+
+<!-- ===================== COMPLETION ===================== -->
+<div id="completion" class="screen">
+  <div class="topbar">
+    <button class="back-btn" onclick="showScreen('home')">←</button>
+    <span class="topbar-title">Resultat</span>
+  </div>
+  <div class="completion-stars">⭐🌟⭐</div>
+  <h1>Bra jobbat, Karen!</h1>
+  <p class="subtitle">Du har övat flitigt!</p>
+  <div class="score-display">
+    <div class="score-big" id="totalScore">0</div>
+    <div class="score-label">rätta svar totalt</div>
+  </div>
+  <div id="sectionScores" style="margin:16px 0"></div>
+  <div class="btn-row">
+    <button class="btn btn-primary btn-block" onclick="resetSession()">Börja om</button>
+  </div>
+</div>
+
+<script>
+// ========================================================================
+// DATA — All from karen-computer-handoff.md
+// ========================================================================
+
+const VOCAB = {
+  places: {
+    name: "Platser i stan", icon: "🏘️",
+    items: [
+      {de:"der Park",sv:"parken"},
+      {de:"das Theater",sv:"teatern"},
+      {de:"das Rathaus",sv:"stadshuset / rådhuset",uncertain:true},
+      {de:"die Haltestelle",sv:"hållplatsen"},
+      {de:"der Bahnhof",sv:"tågstationen / järnvägsstationen",uncertain:true},
+      {de:"das Restaurant",sv:"restaurangen"},
+      {de:"das Krankenhaus",sv:"sjukhuset"},
+      {de:"die Bibliothek",sv:"biblioteket"},
+      {de:"der Marktplatz",sv:"torget"},
+      {de:"das Museum",sv:"museet"},
+      {de:"das Kaufhaus",sv:"varuhuset"},
+      {de:"die Bäckerei",sv:"bageriet"},
+      {de:"der Sportplatz",sv:"idrottsplanen",uncertain:true},
+      {de:"das Kino",sv:"biografen"},
+      {de:"das Geschäft",sv:"affären"},
+      {de:"die Kirche",sv:"kyrkan"},
+      {de:"das Kaffeehaus",sv:"caféet"},
+      {de:"das Stadion",sv:"stadion"}
+    ]
+  },
+  directions: {
+    name: "Vägbeskrivningar / Text 3", icon: "🗺️",
+    items: [
+      {de:"Ein bisschen dalli, dalli!",sv:"Lite kvickt!"},
+      {de:"Lass das.",sv:"Låt det vara."},
+      {de:"Mach Platz.",sv:"Gör plats."},
+      {de:"Sitz!",sv:"Sitt!"},
+      {de:"Komm!",sv:"Kom!"},
+      {de:"Kann ich dir helfen?",sv:"Kan jag hjälpa dig?"},
+      {de:"Wo bin ich?",sv:"Var är jag?"},
+      {de:"Wie komme ich auf die Inselstraße?",sv:"Hur kommer jag till Inselstraße?"},
+      {de:"Du bist in der Wallstraße.",sv:"Du är på Wallstraße."},
+      {de:"da rechts",sv:"där till höger"},
+      {de:"das kenne ich",sv:"den kan jag"},
+      {de:"Wie viele Hunde?",sv:"Hur många hundar?"},
+      {de:"eigentlich",sv:"egentligen"},
+      {de:"Keine.",sv:"Inga."},
+      {de:"Oder drei.",sv:"Eller tre."},
+      {de:"Aber nicht meine.",sv:"Men inte mina egna."},
+      {de:"Und wohin gehe ich dann?",sv:"Och vart går jag sen?"},
+      {de:"durch den Park",sv:"genom parken"},
+      {de:"auf die Rungestraße",sv:"till Rungestraße"},
+      {de:"Muss ich da nach links",sv:"Måste jag gå till vänster"},
+      {de:"oder rechts gehen?",sv:"eller till höger?"},
+      {de:"immer geradeaus",sv:"alltid rakt fram"},
+      {de:"also",sv:"alltså"},
+      {de:"Ist da so ein Computerladen?",sv:"Finns där en affär som säljer datorer?"},
+      {de:"Laufe da vorbei.",sv:"Spring förbi den."},
+      {de:"Vielen Dank.",sv:"Tack så mycket."},
+      {de:"Nichts zu danken.",sv:"För all del."},
+      {de:"doof",sv:"dum"},
+      {de:"treffen",sv:"träffa"},
+      {de:"geradeaus",sv:"rakt fram"},
+      {de:"bis gleich",sv:"ses snart!"},
+      {de:"auf dem Bebelplatz",sv:"vid Bebelplatz"},
+      {de:"das Denkmal",sv:"minnesmärke"},
+      {de:"nach links",sv:"till vänster"},
+      {de:"pass auf",sv:"akta!"},
+      {de:"später",sv:"senare"},
+      {de:"über die Straße",sv:"över gatan"},
+      {de:"nach rechts",sv:"till höger"},
+      {de:"dann",sv:"sedan"},
+      {de:"zwischen",sv:"mellan"},
+      {de:"dir",sv:"åt dig"},
+      {de:"der Dom",sv:"domkyrkan"},
+      {de:"mitten",sv:"mitten"},
+      {de:"erzählen",sv:"berätta"},
+      {de:"die Richtung",sv:"riktning"},
+      {de:"vor dem Klassenzimmer",sv:"framför klassrummet"}
+    ]
+  },
+  school: {
+    name: "Skolsaker", icon: "🎒",
+    items: [
+      {de:"der Rucksack",sv:"ryggsäck"},
+      {de:"das Buch",sv:"bok"},
+      {de:"die Schule",sv:"skola"},
+      {de:"die Schere",sv:"sax"},
+      {de:"der Bleistift",sv:"blyertspenna"},
+      {de:"der Radiergummi",sv:"suddgummi"},
+      {de:"das Heft",sv:"häfte / skrivhäfte",uncertain:true},
+      {de:"das Mäppchen",sv:"pennfodral / penal",uncertain:true},
+      {de:"der Buntstift",sv:"färgpenna"},
+      {de:"der Kuli",sv:"kulspetspenna"},
+      {de:"das Lineal",sv:"linjal"},
+      {de:"das Handy",sv:"mobiltelefon"},
+      {de:"der Spitzer",sv:"pennvässare"},
+      {de:"der Pinsel",sv:"pensel"},
+      {de:"die Schultasche",sv:"skolväska"},
+      {de:"die Tafel",sv:"tavla"},
+      {de:"die Federmappe",sv:"pennfodral",uncertain:true},
+      {de:"der Klebstoff",sv:"lim"},
+      {de:"der Zirkel",sv:"passare"},
+      {de:"der Globus",sv:"glob"},
+      {de:"die Bank",sv:"bänk"},
+      {de:"der Malkasten",sv:"ask för vattenfärger"},
+      {de:"die Lehrerin",sv:"lärarinnan / läraren",uncertain:true},
+      {de:"der Schüler",sv:"elev"},
+      {de:"der Schulbus",sv:"skolbuss"}
+    ]
+  },
+  subjects: {
+    name: "Skolämnen", icon: "📚",
+    items: [
+      {de:"Religion",sv:"religion"},
+      {de:"Mathematik",sv:"matematik"},
+      {de:"Musik",sv:"musik"},
+      {de:"Gemeinschaftskunde",sv:"samhällskunskap"},
+      {de:"Geschichte",sv:"historia"},
+      {de:"Werken",sv:"teknisk slöjd",uncertain:true},
+      {de:"Ethik",sv:"livsåskådning"},
+      {de:"Sachkunde",sv:"omgivningslära"},
+      {de:"Kunst",sv:"bildkonst"},
+      {de:"Handarbeit",sv:"handarbete / textilslöjd",uncertain:true},
+      {de:"Deutsch",sv:"tyska"},
+      {de:"Schwedisch",sv:"svenska"},
+      {de:"Finnisch",sv:"finska"},
+      {de:"Englisch",sv:"engelska"},
+      {de:"Sport",sv:"idrott"}
+    ]
+  },
+  verbs: {
+    name: "Verb och aktiviteter", icon: "🏃",
+    items: [
+      {de:"frühstücken",sv:"äta frukost"},
+      {de:"haben",sv:"ha"},
+      {de:"hassen",sv:"hata"},
+      {de:"kochen",sv:"laga mat / koka",uncertain:true},
+      {de:"lernen",sv:"lära sig"},
+      {de:"lieben",sv:"älska"},
+      {de:"packen",sv:"packa"},
+      {de:"planen",sv:"planera"},
+      {de:"sagen",sv:"säga"},
+      {de:"sammeln",sv:"samla"},
+      {de:"tauchen",sv:"dyka"},
+      {de:"warten",sv:"vänta"},
+      {de:"fragen",sv:"fråga"},
+      {de:"antworten",sv:"svara"},
+      {de:"wohnen",sv:"bo"},
+      {de:"putzen",sv:"städa / putsa",uncertain:true},
+      {de:"die Trinkflasche",sv:"vattenflaska"},
+      {de:"die Kopfhörer",sv:"hörlurar"},
+      {de:"der Laptop",sv:"bärbar dator"},
+      {de:"das Tablet",sv:"pekplatta"},
+      {de:"das Geld",sv:"pengar"},
+      {de:"die Klassenfahrt",sv:"skolutfärd / klassresa",uncertain:true},
+      {de:"das Handtuch",sv:"handduk"},
+      {de:"der Badeanzug",sv:"simdräkt"}
+    ]
+  },
+  text4: {
+    name: "Text 4: Hoppla, Herr Vogt!", icon: "🏫",
+    items: [
+      {de:"Hoppla, Herr Vogt!",sv:"Hoppsan, Herr Vogt!"},
+      {de:"Tut Ihnen was weh?",sv:"Har Ni ont någonstans?"},
+      {de:"Logisch!",sv:"Självklart!"},
+      {de:"Mein Po ist sicher blau.",sv:"Min rumpa är säkert blå."},
+      {de:"Das ist ja doof.",sv:"Det är ju dumt!"},
+      {de:"Brauchen Sie unsere Hilfe?",sv:"Behöver Ni vår hjälp?"},
+      {de:"Aber wessen Bälle sind das?",sv:"Men vems bollar är det här?"},
+      {de:"Deine?",sv:"Dina?"},
+      {de:"Meine Bälle?",sv:"Mina bollar?"},
+      {de:"Es sind Saeeds Bälle!",sv:"Det är Saeeds bollar!"},
+      {de:"Seine Bälle, richtig!",sv:"Hans bollar, just det!"},
+      {de:"Unser Saeed sammelt sie ja.",sv:"Vår Saeed samlar ju på dem."},
+      {de:"auf der Toilette",sv:"på toaletten"},
+      {de:"Aber wessen Stifte liegen hier auf dem Boden?",sv:"Men vems pennor ligger här på golvet?"},
+      {de:"Unsere!",sv:"Våra!"},
+      {de:"Wir haben doch Erdkunde.",sv:"Vi har ju geografi."},
+      {de:"Wir schreiben alles in unsere Hefte.",sv:"Vi skriver allt i våra häften."},
+      {de:"Auf dem Fußboden?",sv:"På golvet?"},
+      {de:"Klar.",sv:"Klart."},
+      {de:"Wir sind eine bewegte Schule.",sv:"Vi är en skola i rörelse."},
+      {de:"können",sv:"kunna"},
+      {de:"Ach, stimmt so!",sv:"Ja, det stämmer!"},
+      {de:"Was ist denn mit meinem Kopf los?",sv:"Vad har hänt med mitt huvud?"},
+      {de:"Haben Sie Kopfschmerzen?",sv:"Har Ni huvudvärk?"},
+      {de:"nach Hause",sv:"hem"},
+      {de:"Du sammelst deine Bälle auf!",sv:"Du samlar upp dina bollar!"},
+      {de:"Und zwar sofort!",sv:"Och det genast!"}
+    ]
+  }
+};
+
+const QUESTION_WORDS = [
+  {de:"Wer?",sv:"Vem?"},
+  {de:"Wie?",sv:"Hur?"},
+  {de:"Wie viele?",sv:"Hur många?"},
+  {de:"Was?",sv:"Vad?"},
+  {de:"Wo?",sv:"Var?"},
+  {de:"Woher?",sv:"Varifrån?"},
+  {de:"Wohin?",sv:"Vart?"},
+  {de:"Wieso?",sv:"Hur så?"},
+  {de:"Warum?",sv:"Varför?"},
+  {de:"Wessen?",sv:"Vems?"}
+];
+
+const POSSESSIVES = [
+  {sv:"min",mask:"mein",fem:"meine"},
+  {sv:"din",mask:"dein",fem:"deine"},
+  {sv:"hans",mask:"sein",fem:"seine"},
+  {sv:"hennes",mask:"ihr",fem:"ihre"},
+  {sv:"vår",mask:"unser",fem:"unsere"},
+  {sv:"er (ni)",mask:"euer",fem:"eure"},
+  {sv:"deras",mask:"ihr",fem:"ihre"},
+  {sv:"Ni (formellt)",mask:"Ihr",fem:"Ihre"}
+];
+
+const PERFEKT_VERBS = [
+  {inf:"packen",part:"gepackt",sv:"packat"},
+  {inf:"kochen",part:"gekocht",sv:"lagat mat",uncertain:true},
+  {inf:"lernen",part:"gelernt",sv:"lärt sig"},
+  {inf:"putzen",part:"geputzt",sv:"städat",uncertain:true},
+  {inf:"sammeln",part:"gesammelt",sv:"samlat"},
+  {inf:"wohnen",part:"gewohnt",sv:"bott"},
+  {inf:"sagen",part:"gesagt",sv:"sagt"},
+  {inf:"fragen",part:"gefragt",sv:"frågat"},
+  {inf:"lieben",part:"geliebt",sv:"älskat"},
+  {inf:"hassen",part:"gehasst",sv:"hatat"},
+  {inf:"tauchen",part:"getaucht",sv:"dykt"},
+  {inf:"frühstücken",part:"gefrühstückt",sv:"ätit frukost"},
+  {inf:"antworten",part:"geantwortet",sv:"svarat"},
+  {inf:"planen",part:"geplant",sv:"planerat"},
+  {inf:"warten",part:"gewartet",sv:"väntat"},
+  {inf:"haben",part:"gehabt",sv:"haft"},
+  {inf:"grillen",part:"gegrillt",sv:"grillat"},
+  {inf:"machen",part:"gemacht",sv:"gjort"},
+  {inf:"tanzen",part:"getanzt",sv:"dansat"},
+  {inf:"hören",part:"gehört",sv:"hört"},
+  {inf:"duschen",part:"geduscht",sv:"duschat"},
+  {inf:"kaufen",part:"gekauft",sv:"köpt"},
+  {inf:"lachen",part:"gelacht",sv:"skrattat"},
+  {inf:"malen",part:"gemalt",sv:"målat"},
+  {inf:"suchen",part:"gesucht",sv:"sökt"},
+  {inf:"weinen",part:"geweint",sv:"gråtit"}
+];
+
+const HABEN_CONJ = [
+  {pron:"ich",form:"habe"},
+  {pron:"du",form:"hast"},
+  {pron:"er/sie/es",form:"hat"},
+  {pron:"wir",form:"haben"},
+  {pron:"ihr",form:"habt"},
+  {pron:"sie/Sie",form:"haben"}
+];
+
+// Sentence patterns for exercises
+const SENTENCE_PATTERNS = {
+  directions: [
+    {de:"Wo bin ich?",sv:"Var är jag?"},
+    {de:"Wie komme ich auf die Inselstraße?",sv:"Hur kommer jag till Inselstraße?"},
+    {de:"Du bist in der Wallstraße.",sv:"Du är på Wallstraße."},
+    {de:"Muss ich da nach links oder rechts gehen?",sv:"Måste jag gå till vänster eller till höger?"},
+    {de:"Immer geradeaus.",sv:"Alltid rakt fram."},
+    {de:"Laufe da vorbei.",sv:"Spring förbi den."},
+    {de:"Vielen Dank.",sv:"Tack så mycket."},
+    {de:"Nichts zu danken.",sv:"För all del."}
+  ],
+  possession: [
+    {de:"Wessen Bälle sind das?",sv:"Vems bollar är det?"},
+    {de:"Wir schreiben alles in unsere Hefte.",sv:"Vi skriver allt i våra häften."},
+    {de:"Ist das dein Buch, Walter?",sv:"Är det din bok, Walter?"},
+    {de:"Brauchen Sie unsere Hilfe?",sv:"Behöver Ni vår hjälp?"},
+    {de:"Du sammelst deine Bälle auf!",sv:"Du samlar upp dina bollar!"}
+  ],
+  perfekt: [
+    {de:"Wir haben Wurst gegrillt.",sv:"Vi har grillat korv."},
+    {de:"Er hat drei Stunden gewartet.",sv:"Han har väntat tre timmar."},
+    {de:"Ich habe gepackt.",sv:"Jag har packat."},
+    {de:"Wir haben gefragt.",sv:"Vi har frågat."},
+    {de:"Du hast geantwortet.",sv:"Du har svarat."},
+    {de:"Ihr habt in Berlin gewohnt.",sv:"Ni har bott i Berlin."}
+  ]
+};
+
+// Reading comprehension
+const READING = {
+  text3: {
+    title: "Ein bisschen dalli, dalli!",
+    questions: [
+      {q:"Vad frågar personen om vägen?", opts:["Hur kommer jag till Inselstraße?","Var är restaurangen?","Vart går bussen?","Hur långt är det?"], correct:0},
+      {q:"Vilken gata befinner sig personen på?", opts:["Wallstraße","Rungestraße","Inselstraße","Bebelplatz"], correct:0},
+      {q:"Vad ska personen göra vid Computerladen?", opts:["Springa förbi den","Gå in","Stanna","Svänga vänster"], correct:0},
+      {q:"Hur många hundar har personen egentligen?", opts:["Inga egna","Tre","En","Två"], correct:0},
+      {q:"Åt vilket håll ska personen gå genom parken?", opts:["Rakt fram","Till vänster","Till höger","Tillbaka"], correct:0}
+    ]
+  },
+  text4: {
+    title: "Hoppla, Herr Vogt!",
+    questions: [
+      {q:"Vad har hänt med Herr Vogt?", opts:["Han har slagit sig (rumpa blå)","Han har tappat boken","Han har glömt läxan","Han har somnat"], correct:0},
+      {q:"Vems bollar ligger på golvet?", opts:["Saeeds bollar","Herr Vogts bollar","Lärarinnans bollar","Allas bollar"], correct:0},
+      {q:"Vad skriver eleverna i?", opts:["Sina häften","Sina böcker","På tavlan","På datorn"], correct:0},
+      {q:"Var skriver eleverna (enligt dem)?", opts:["På golvet","Vid bordet","På tavlan","I köket"], correct:0},
+      {q:"Vad för slags skola säger eleverna att de är?", opts:["En skola i rörelse","En tyst skola","En stor skola","En ny skola"], correct:0}
+    ]
+  }
+};
+
+// ========================================================================
+// STATE
+// ========================================================================
+let session = { sectionsCompleted: new Set(), scores: {}, totalCorrect: 0 };
+let fcState = { topic: null, items: [], idx: 0, dir: 'de', flipped: false };
+let quizState = { topic: null, items: [], idx: 0, score: 0, answered: false };
+let grammarState = { type: null, items: [], idx: 0, score: 0, answered: false };
+let sentState = { type: null, items: [], idx: 0, score: 0, answered: false };
+let readState = { text: null, questions: [], idx: 0, score: 0, answered: false };
+
+// ========================================================================
+// UTILS
+// ========================================================================
+function showScreen(id) {
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  window.scrollTo(0, 0);
+  if (id === 'home') updateHomeProgress();
+  if (id === 'completion') updateCompletion();
+}
+
+function shuffle(arr) {
+  const a = [...arr];
+  for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; }
+  return a;
+}
+
+function updateHomeProgress() {
+  const done = session.sectionsCompleted.size;
+  const pct = Math.round((done / 6) * 100);
+  document.getElementById('homeProgress').style.width = pct + '%';
+  document.getElementById('homeProgressText').textContent = done + ' av 6 avsnitt klara';
+}
+
+function feedbackHTML(correct, extra) {
+  const msgs = correct
+    ? ["Bra jobbat! 🎉","Rätt svar! ⭐","Fantastiskt! 🌟","Helt rätt! 💪"]
+    : ["Försök igen! 💪","Nästan rätt — prova en gång till!","Inte riktigt — kolla svaret!"];
+  const msg = msgs[Math.floor(Math.random() * msgs.length)];
+  return `<div class="feedback ${correct ? 'correct' : 'wrong'}">${msg}${extra ? '<br><span style="font-size:0.85em;font-weight:400">' + extra + '</span>' : ''}</div>`;
+}
+
+function markSectionComplete(name) {
+  session.sectionsCompleted.add(name);
+}
+
+// ========================================================================
+// TOPIC PICKER
+// ========================================================================
+let pickerCallback = null;
+
+function showTopicPicker(title, topics, callback) {
+  document.getElementById('pickerTitle').textContent = title;
+  const list = document.getElementById('topicList');
+  list.innerHTML = '';
+  topics.forEach(t => {
+    const div = document.createElement('div');
+    div.className = 'topic-item';
+    div.innerHTML = `<span class="t-icon">${t.icon}</span><div><div class="t-label">${t.name}</div><div class="t-count">${t.count} ${t.countLabel || 'ord'}</div></div>`;
+    div.onclick = () => callback(t.key);
+    list.appendChild(div);
+  });
+  showScreen('topicPicker');
+}
+
+// ========================================================================
+// FLASHCARDS
+// ========================================================================
+function openFlashcardPicker() {
+  const topics = Object.keys(VOCAB).map(k => ({
+    key: k, icon: VOCAB[k].icon, name: VOCAB[k].name,
+    count: VOCAB[k].items.length, countLabel: 'kort'
+  }));
+  showTopicPicker('Flashcards — välj ämne', topics, startFlashcards);
+}
+
+function startFlashcards(topicKey) {
+  fcState.topic = topicKey;
+  fcState.items = shuffle(VOCAB[topicKey].items);
+  fcState.idx = 0;
+  fcState.flipped = false;
+  document.getElementById('fcTitle').textContent = VOCAB[topicKey].name;
+  updateFcCard();
+  showScreen('flashcards');
+}
+
+function setFcDir(dir) {
+  fcState.dir = dir;
+  fcState.flipped = false;
+  document.getElementById('fcDirDE').className = 'toggle-btn' + (dir === 'de' ? ' active' : '');
+  document.getElementById('fcDirSV').className = 'toggle-btn' + (dir === 'sv' ? ' active' : '');
+  updateFcCard();
+}
+
+function updateFcCard() {
+  const item = fcState.items[fcState.idx];
+  const card = document.getElementById('fcCard');
+  card.classList.remove('flipped');
+  fcState.flipped = false;
+  const front = fcState.dir === 'de' ? item.de : item.sv;
+  const back = fcState.dir === 'de' ? item.sv : item.de;
+  document.getElementById('fcFrontText').textContent = front;
+  document.getElementById('fcBackText').innerHTML = back + (item.uncertain ? '<div class="flashcard-uncertain">⚠️ Osäker översättning</div>' : '');
+  document.getElementById('fcCounter').textContent = (fcState.idx + 1) + ' / ' + fcState.items.length;
+  document.getElementById('fcProgress').style.width = Math.round(((fcState.idx + 1) / fcState.items.length) * 100) + '%';
+}
+
+function flipCard() {
+  fcState.flipped = !fcState.flipped;
+  document.getElementById('fcCard').classList.toggle('flipped', fcState.flipped);
+}
+
+function fcNext() {
+  if (fcState.idx < fcState.items.length - 1) { fcState.idx++; updateFcCard(); }
+  else { markSectionComplete('flashcards'); openFlashcardPicker(); }
+}
+function fcPrev() { if (fcState.idx > 0) { fcState.idx--; updateFcCard(); } }
+function fcShuffle() { fcState.items = shuffle(fcState.items); fcState.idx = 0; updateFcCard(); }
+
+// ========================================================================
+// VOCABULARY QUIZ
+// ========================================================================
+function openQuizPicker() {
+  const topics = Object.keys(VOCAB).map(k => ({
+    key: k, icon: VOCAB[k].icon, name: VOCAB[k].name,
+    count: VOCAB[k].items.filter(i => !i.uncertain).length, countLabel: 'frågor'
+  }));
+  showTopicPicker('Glosquiz — välj ämne', topics, startQuiz);
+}
+
+function startQuiz(topicKey) {
+  const items = VOCAB[topicKey].items.filter(i => !i.uncertain);
+  quizState = { topic: topicKey, items: shuffle(items).slice(0, Math.min(10, items.length)), idx: 0, score: 0, answered: false };
+  document.getElementById('quizTitle').textContent = VOCAB[topicKey].name;
+  showQuizQuestion();
+  showScreen('quiz');
+}
+
+function showQuizQuestion() {
+  if (quizState.idx >= quizState.items.length) {
+    showQuizResult();
+    return;
+  }
+  const item = quizState.items[quizState.idx];
+  const allItems = VOCAB[quizState.topic].items.filter(i => !i.uncertain && i !== item);
+  const wrongOpts = shuffle(allItems).slice(0, 3).map(i => i.sv);
+  const opts = shuffle([item.sv, ...wrongOpts]);
+  document.getElementById('quizProgress').style.width = Math.round((quizState.idx / quizState.items.length) * 100) + '%';
+  const body = document.getElementById('quizBody');
+  body.innerHTML = `
+    <div style="text-align:center;font-size:0.9em;color:var(--text-light)">Fråga ${quizState.idx + 1} av ${quizState.items.length}</div>
+    <div class="quiz-question">Vad betyder:<br>"${item.de}"?</div>
+    <div class="quiz-options">
+      ${opts.map((o, i) => `<div class="quiz-opt" data-idx="${i}" onclick="answerQuiz(this, ${o === item.sv})">${o}</div>`).join('')}
+    </div>
+    <div id="quizFeedback"></div>
+  `;
+  quizState.answered = false;
+}
+
+function answerQuiz(el, correct) {
+  if (quizState.answered) return;
+  quizState.answered = true;
+  document.querySelectorAll('.quiz-opt').forEach(o => o.classList.add('disabled'));
+  if (correct) {
+    el.classList.add('correct');
+    quizState.score++;
+    session.totalCorrect++;
+  } else {
+    el.classList.add('wrong');
+    // highlight correct
+    const item = quizState.items[quizState.idx];
+    document.querySelectorAll('.quiz-opt').forEach(o => { if (o.textContent === item.sv) o.classList.add('correct'); });
+  }
+  document.getElementById('quizFeedback').innerHTML = feedbackHTML(correct, correct ? '' : 'Rätt svar: ' + quizState.items[quizState.idx].sv);
+  setTimeout(() => { quizState.idx++; showQuizQuestion(); }, correct ? 1200 : 2500);
+}
+
+function showQuizResult() {
+  document.getElementById('quizProgress').style.width = '100%';
+  session.scores['quiz_' + quizState.topic] = quizState.score + '/' + quizState.items.length;
+  markSectionComplete('quiz');
+  document.getElementById('quizBody').innerHTML = `
+    <div class="score-display">
+      <div class="score-big">${quizState.score}/${quizState.items.length}</div>
+      <div class="score-label">rätta svar</div>
+    </div>
+    <div class="feedback correct" style="text-align:center">${quizState.score === quizState.items.length ? 'Perfekt! Du kan alla! 🌟' : 'Bra jobbat, Karen! 💪'}</div>
+    <div class="btn-row">
+      <button class="btn btn-outline" onclick="openQuizPicker()">Nytt ämne</button>
+      <button class="btn btn-primary" onclick="startQuiz('${quizState.topic}')">Försök igen</button>
+    </div>
+  `;
+}
+
+// ========================================================================
+// GRAMMAR
+// ========================================================================
+function openGrammarPicker() {
+  showTopicPicker('Grammatik — välj typ', [
+    { key: 'fragewoerter', icon: '❓', name: 'Frågeord (Fragewörter)', count: 10, countLabel: 'ord' },
+    { key: 'possessiv', icon: '👤', name: 'Possessivpronomen', count: 8, countLabel: 'former' },
+    { key: 'perfekt', icon: '⏰', name: 'Perfekt med haben', count: PERFEKT_VERBS.filter(v => !v.uncertain).length, countLabel: 'verb' }
+  ], startGrammar);
+}
+
+function startGrammar(type) {
+  grammarState = { type, idx: 0, score: 0, answered: false };
+  if (type === 'fragewoerter') {
+    grammarState.items = shuffle(QUESTION_WORDS);
+  } else if (type === 'possessiv') {
+    grammarState.items = shuffle(POSSESSIVES);
+  } else {
+    grammarState.items = shuffle(PERFEKT_VERBS.filter(v => !v.uncertain)).slice(0, 10);
+  }
+  document.getElementById('grammarTitle').textContent = type === 'fragewoerter' ? 'Frågeord' : type === 'possessiv' ? 'Possessivpronomen' : 'Perfekt';
+  showGrammarQuestion();
+  showScreen('grammar');
+}
+
+function showGrammarQuestion() {
+  if (grammarState.idx >= grammarState.items.length) { showGrammarResult(); return; }
+  const item = grammarState.items[grammarState.idx];
+  document.getElementById('grammarProgress').style.width = Math.round((grammarState.idx / grammarState.items.length) * 100) + '%';
+  const body = document.getElementById('grammarBody');
+  grammarState.answered = false;
+
+  if (grammarState.type === 'fragewoerter') {
+    // Fill in: show Swedish, type German
+    body.innerHTML = `
+      <div style="text-align:center;font-size:0.9em;color:var(--text-light)">Fråga ${grammarState.idx + 1} av ${grammarState.items.length}</div>
+      <div class="quiz-question">Vilket tyskt frågeord betyder:<br>"${item.sv}"</div>
+      <input class="fill-input" id="grammarInput" placeholder="Skriv på tyska..." autocomplete="off" autocapitalize="off">
+      <div class="btn-row"><button class="btn btn-primary btn-block" onclick="checkGrammarFill()">Kontrollera</button></div>
+      <div id="grammarFeedback"></div>
+    `;
+    document.getElementById('grammarInput').addEventListener('keydown', e => { if (e.key === 'Enter') checkGrammarFill(); });
+  } else if (grammarState.type === 'possessiv') {
+    // Multiple choice: given a context, pick the correct form
+    const nouns = [{de:"Buch",gender:"n",sv:"bok"},{de:"Schere",gender:"f",sv:"sax"},{de:"Lineal",gender:"n",sv:"linjal"},{de:"Tafel",gender:"f",sv:"tavla"},{de:"Bleistift",gender:"m",sv:"blyertspenna"},{de:"Bälle",gender:"pl",sv:"bollar"}];
+    const noun = nouns[grammarState.idx % nouns.length];
+    const isFem = noun.gender === 'f' || noun.gender === 'pl';
+    const correctForm = isFem ? item.fem : item.mask;
+    const wrongForms = shuffle(POSSESSIVES.filter(p => p !== item)).slice(0, 3).map(p => isFem ? p.fem : p.mask);
+    const opts = shuffle([correctForm, ...wrongForms]);
+    body.innerHTML = `
+      <div style="text-align:center;font-size:0.9em;color:var(--text-light)">Fråga ${grammarState.idx + 1} av ${grammarState.items.length}</div>
+      <div class="quiz-question">"${item.sv} ${noun.sv}" på tyska:<br>___ ${noun.de}</div>
+      <div class="quiz-options">
+        ${opts.map(o => `<div class="quiz-opt" onclick="answerGrammarMC(this, ${o === correctForm})">${o}</div>`).join('')}
+      </div>
+      <div id="grammarFeedback"></div>
+    `;
+  } else {
+    // Perfekt: type the Partizip II
+    body.innerHTML = `
+      <div style="text-align:center;font-size:0.9em;color:var(--text-light)">Fråga ${grammarState.idx + 1} av ${grammarState.items.length}</div>
+      <div class="quiz-question">Bilda Partizip II av:<br>"${item.inf}"</div>
+      <p style="text-align:center;color:var(--text-light);font-size:0.9em">(${item.sv})</p>
+      <input class="fill-input" id="grammarInput" placeholder="ge...t" autocomplete="off" autocapitalize="off">
+      <div class="btn-row"><button class="btn btn-primary btn-block" onclick="checkPerfektFill()">Kontrollera</button></div>
+      <div id="grammarFeedback"></div>
+    `;
+    document.getElementById('grammarInput').addEventListener('keydown', e => { if (e.key === 'Enter') checkPerfektFill(); });
+  }
+}
+
+function checkGrammarFill() {
+  if (grammarState.answered) return;
+  grammarState.answered = true;
+  const input = document.getElementById('grammarInput');
+  const answer = input.value.trim();
+  const item = grammarState.items[grammarState.idx];
+  const correct = answer.toLowerCase() === item.de.toLowerCase().replace('?', '').trim();
+  if (correct) { grammarState.score++; session.totalCorrect++; input.classList.add('correct'); }
+  else { input.classList.add('wrong'); }
+  document.getElementById('grammarFeedback').innerHTML = feedbackHTML(correct, correct ? '' : 'Rätt svar: ' + item.de);
+  setTimeout(() => { grammarState.idx++; showGrammarQuestion(); }, correct ? 1200 : 2500);
+}
+
+function answerGrammarMC(el, correct) {
+  if (grammarState.answered) return;
+  grammarState.answered = true;
+  document.querySelectorAll('.quiz-opt').forEach(o => o.classList.add('disabled'));
+  if (correct) { el.classList.add('correct'); grammarState.score++; session.totalCorrect++; }
+  else {
+    el.classList.add('wrong');
+    const item = grammarState.items[grammarState.idx];
+    const nouns = [{de:"Buch",gender:"n"},{de:"Schere",gender:"f"},{de:"Lineal",gender:"n"},{de:"Tafel",gender:"f"},{de:"Bleistift",gender:"m"},{de:"Bälle",gender:"pl"}];
+    const noun = nouns[grammarState.idx % nouns.length];
+    const isFem = noun.gender === 'f' || noun.gender === 'pl';
+    const correctForm = isFem ? item.fem : item.mask;
+    document.querySelectorAll('.quiz-opt').forEach(o => { if (o.textContent === correctForm) o.classList.add('correct'); });
+  }
+  document.getElementById('grammarFeedback').innerHTML = feedbackHTML(correct);
+  setTimeout(() => { grammarState.idx++; showGrammarQuestion(); }, correct ? 1200 : 2500);
+}
+
+function checkPerfektFill() {
+  if (grammarState.answered) return;
+  grammarState.answered = true;
+  const input = document.getElementById('grammarInput');
+  const answer = input.value.trim().toLowerCase();
+  const item = grammarState.items[grammarState.idx];
+  const correct = answer === item.part.toLowerCase();
+  if (correct) { grammarState.score++; session.totalCorrect++; input.classList.add('correct'); }
+  else { input.classList.add('wrong'); }
+  document.getElementById('grammarFeedback').innerHTML = feedbackHTML(correct, correct ? '' : 'Rätt svar: ' + item.part);
+  setTimeout(() => { grammarState.idx++; showGrammarQuestion(); }, correct ? 1200 : 2500);
+}
+
+function showGrammarResult() {
+  document.getElementById('grammarProgress').style.width = '100%';
+  session.scores['grammar_' + grammarState.type] = grammarState.score + '/' + grammarState.items.length;
+  markSectionComplete('grammar');
+  document.getElementById('grammarBody').innerHTML = `
+    <div class="score-display">
+      <div class="score-big">${grammarState.score}/${grammarState.items.length}</div>
+      <div class="score-label">rätta svar</div>
+    </div>
+    <div class="feedback correct">${grammarState.score === grammarState.items.length ? 'Perfekt! 🌟' : 'Bra jobbat! 💪'}</div>
+    <div class="btn-row">
+      <button class="btn btn-outline" onclick="openGrammarPicker()">Annan grammatik</button>
+      <button class="btn btn-primary" onclick="startGrammar('${grammarState.type}')">Försök igen</button>
+    </div>
+  `;
+}
+
+// ========================================================================
+// SENTENCE PATTERNS
+// ========================================================================
+function openSentencePicker() {
+  showTopicPicker('Meningar — välj typ', [
+    { key: 'directions', icon: '🗺️', name: 'Vägbeskrivningar', count: SENTENCE_PATTERNS.directions.length, countLabel: 'meningar' },
+    { key: 'possession', icon: '👤', name: 'Ägande / Possessiv', count: SENTENCE_PATTERNS.possession.length, countLabel: 'meningar' },
+    { key: 'perfekt', icon: '⏰', name: 'Perfekt-meningar', count: SENTENCE_PATTERNS.perfekt.length, countLabel: 'meningar' }
+  ], startSentences);
+}
+
+function startSentences(type) {
+  sentState = { type, items: shuffle(SENTENCE_PATTERNS[type]), idx: 0, score: 0, answered: false };
+  document.getElementById('sentTitle').textContent = type === 'directions' ? 'Vägbeskrivningar' : type === 'possession' ? 'Ägande' : 'Perfekt-meningar';
+  showSentQuestion();
+  showScreen('sentences');
+}
+
+function showSentQuestion() {
+  if (sentState.idx >= sentState.items.length) { showSentResult(); return; }
+  const item = sentState.items[sentState.idx];
+  document.getElementById('sentProgress').style.width = Math.round((sentState.idx / sentState.items.length) * 100) + '%';
+  sentState.answered = false;
+
+  // Alternate between SV→DE translation and matching
+  if (sentState.idx % 2 === 0) {
+    // Translation: show Swedish, type German
+    document.getElementById('sentBody').innerHTML = `
+      <div style="text-align:center;font-size:0.9em;color:var(--text-light)">Mening ${sentState.idx + 1} av ${sentState.items.length}</div>
+      <div class="quiz-question">Översätt till tyska:</div>
+      <div style="text-align:center;font-size:1.1em;margin-bottom:16px;color:var(--teal);font-weight:600">"${item.sv}"</div>
+      <input class="fill-input" id="sentInput" placeholder="Skriv på tyska..." autocomplete="off" autocapitalize="off">
+      <div class="btn-row"><button class="btn btn-primary btn-block" onclick="checkSentTranslation()">Kontrollera</button></div>
+      <div id="sentFeedback"></div>
+    `;
+    document.getElementById('sentInput').addEventListener('keydown', e => { if (e.key === 'Enter') checkSentTranslation(); });
+  } else {
+    // Multiple choice: DE→SV
+    const allSents = SENTENCE_PATTERNS[sentState.type].filter(s => s !== item);
+    const wrongOpts = shuffle(allSents).slice(0, 3).map(s => s.sv);
+    const opts = shuffle([item.sv, ...wrongOpts]);
+    document.getElementById('sentBody').innerHTML = `
+      <div style="text-align:center;font-size:0.9em;color:var(--text-light)">Mening ${sentState.idx + 1} av ${sentState.items.length}</div>
+      <div class="quiz-question">Vad betyder:<br>"${item.de}"?</div>
+      <div class="quiz-options">
+        ${opts.map(o => `<div class="quiz-opt" onclick="answerSentMC(this, ${o === item.sv})">${o}</div>`).join('')}
+      </div>
+      <div id="sentFeedback"></div>
+    `;
+  }
+}
+
+function checkSentTranslation() {
+  if (sentState.answered) return;
+  sentState.answered = true;
+  const input = document.getElementById('sentInput');
+  const answer = input.value.trim().toLowerCase().replace(/[.!?]/g, '');
+  const correct_answer = sentState.items[sentState.idx].de.toLowerCase().replace(/[.!?]/g, '');
+  const correct = answer === correct_answer;
+  if (correct) { sentState.score++; session.totalCorrect++; input.classList.add('correct'); }
+  else { input.classList.add('wrong'); }
+  document.getElementById('sentFeedback').innerHTML = feedbackHTML(correct, correct ? '' : 'Rätt svar: ' + sentState.items[sentState.idx].de);
+  setTimeout(() => { sentState.idx++; showSentQuestion(); }, correct ? 1200 : 2500);
+}
+
+function answerSentMC(el, correct) {
+  if (sentState.answered) return;
+  sentState.answered = true;
+  document.querySelectorAll('.quiz-opt').forEach(o => o.classList.add('disabled'));
+  if (correct) { el.classList.add('correct'); sentState.score++; session.totalCorrect++; }
+  else {
+    el.classList.add('wrong');
+    const item = sentState.items[sentState.idx];
+    document.querySelectorAll('.quiz-opt').forEach(o => { if (o.textContent === item.sv) o.classList.add('correct'); });
+  }
+  document.getElementById('sentFeedback').innerHTML = feedbackHTML(correct);
+  setTimeout(() => { sentState.idx++; showSentQuestion(); }, correct ? 1200 : 2500);
+}
+
+function showSentResult() {
+  document.getElementById('sentProgress').style.width = '100%';
+  session.scores['sent_' + sentState.type] = sentState.score + '/' + sentState.items.length;
+  markSectionComplete('sentences');
+  document.getElementById('sentBody').innerHTML = `
+    <div class="score-display">
+      <div class="score-big">${sentState.score}/${sentState.items.length}</div>
+      <div class="score-label">rätta svar</div>
+    </div>
+    <div class="feedback correct">${sentState.score === sentState.items.length ? 'Perfekt! 🌟' : 'Jättebra, Karen! 💪'}</div>
+    <div class="btn-row">
+      <button class="btn btn-outline" onclick="openSentencePicker()">Annan typ</button>
+      <button class="btn btn-primary" onclick="startSentences('${sentState.type}')">Försök igen</button>
+    </div>
+  `;
+}
+
+// ========================================================================
+// READING COMPREHENSION
+// ========================================================================
+function openReadingPicker() {
+  showTopicPicker('Läsförståelse — välj text', [
+    { key: 'text3', icon: '🐕', name: 'Text 3: Ein bisschen dalli, dalli!', count: 5, countLabel: 'frågor' },
+    { key: 'text4', icon: '🏫', name: 'Text 4: Hoppla, Herr Vogt!', count: 5, countLabel: 'frågor' }
+  ], startReading);
+}
+
+function startReading(textKey) {
+  const data = READING[textKey];
+  readState = { text: textKey, questions: data.questions, idx: 0, score: 0, answered: false };
+  document.getElementById('readingTitle').textContent = data.title;
+  showReadingQuestion();
+  showScreen('reading');
+}
+
+function showReadingQuestion() {
+  if (readState.idx >= readState.questions.length) { showReadingResult(); return; }
+  const q = readState.questions[readState.idx];
+  document.getElementById('readingProgress').style.width = Math.round((readState.idx / readState.questions.length) * 100) + '%';
+  readState.answered = false;
+  const opts = shuffle(q.opts.map((o, i) => ({ text: o, isCorrect: i === q.correct })));
+  document.getElementById('readingBody').innerHTML = `
+    <div style="text-align:center;font-size:0.9em;color:var(--text-light)">Fråga ${readState.idx + 1} av ${readState.questions.length}</div>
+    <div class="quiz-question">${q.q}</div>
+    <div class="quiz-options">
+      ${opts.map(o => `<div class="quiz-opt" onclick="answerReading(this, ${o.isCorrect})">${o.text}</div>`).join('')}
+    </div>
+    <div id="readingFeedback"></div>
+  `;
+}
+
+function answerReading(el, correct) {
+  if (readState.answered) return;
+  readState.answered = true;
+  document.querySelectorAll('.quiz-opt').forEach(o => o.classList.add('disabled'));
+  if (correct) { el.classList.add('correct'); readState.score++; session.totalCorrect++; }
+  else {
+    el.classList.add('wrong');
+    const q = readState.questions[readState.idx];
+    const correctText = q.opts[q.correct];
+    document.querySelectorAll('.quiz-opt').forEach(o => { if (o.textContent === correctText) o.classList.add('correct'); });
+  }
+  document.getElementById('readingFeedback').innerHTML = feedbackHTML(correct);
+  setTimeout(() => { readState.idx++; showReadingQuestion(); }, correct ? 1200 : 2500);
+}
+
+function showReadingResult() {
+  document.getElementById('readingProgress').style.width = '100%';
+  session.scores['reading_' + readState.text] = readState.score + '/' + readState.questions.length;
+  markSectionComplete('reading');
+  document.getElementById('readingBody').innerHTML = `
+    <div class="score-display">
+      <div class="score-big">${readState.score}/${readState.questions.length}</div>
+      <div class="score-label">rätta svar</div>
+    </div>
+    <div class="feedback correct">${readState.score === readState.questions.length ? 'Perfekt! 🌟' : 'Bra jobbat! 💪'}</div>
+    <div class="btn-row">
+      <button class="btn btn-outline" onclick="openReadingPicker()">Annan text</button>
+      <button class="btn btn-primary" onclick="startReading('${readState.text}')">Försök igen</button>
+    </div>
+  `;
+}
+
+// ========================================================================
+// COMPLETION
+// ========================================================================
+function updateCompletion() {
+  document.getElementById('totalScore').textContent = session.totalCorrect;
+  const div = document.getElementById('sectionScores');
+  const entries = Object.entries(session.scores);
+  if (entries.length === 0) {
+    div.innerHTML = '<p style="text-align:center;color:var(--text-light)">Inga övningar gjorda ännu. Gå tillbaka och börja öva!</p>';
+    return;
+  }
+  div.innerHTML = '<h3>Resultat per övning:</h3>' + entries.map(([k, v]) => {
+    const names = {
+      quiz_places: 'Quiz: Platser', quiz_directions: 'Quiz: Vägbeskrivningar', quiz_school: 'Quiz: Skolsaker',
+      quiz_subjects: 'Quiz: Skolämnen', quiz_verbs: 'Quiz: Verb', quiz_text4: 'Quiz: Text 4',
+      grammar_fragewoerter: 'Frågeord', grammar_possessiv: 'Possessivpronomen', grammar_perfekt: 'Perfekt',
+      sent_directions: 'Meningar: Vägbeskrivningar', sent_possession: 'Meningar: Ägande', sent_perfekt: 'Meningar: Perfekt',
+      reading_text3: 'Läsförståelse: Text 3', reading_text4: 'Läsförståelse: Text 4'
+    };
+    return `<div style="display:flex;justify-content:space-between;padding:8px 0;border-bottom:1px solid #e5e7eb"><span>${names[k] || k}</span><strong>${v}</strong></div>`;
+  }).join('');
+}
+
+function resetSession() {
+  session = { sectionsCompleted: new Set(), scores: {}, totalCorrect: 0 };
+  showScreen('home');
+}
+</script>
+</body>
+</html>
